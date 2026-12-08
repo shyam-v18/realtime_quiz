@@ -10,6 +10,8 @@ export default function WaitingRoom() {
     const navigate = useNavigate();
     const [rejected, setRejected] = useState(false);
 
+
+
     // Approval arrives → jump straight into the quiz room
     useSocketEvent('student:approved', () => {
         navigate('/quiz', { replace: true });

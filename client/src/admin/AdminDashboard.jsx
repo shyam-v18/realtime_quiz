@@ -1,52 +1,67 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useSocket } from '../context/SocketContext.jsx';
-import StudentApprovalPanel from './StudentApprovalPanel.jsx';
-import ApprovedStudentsPanel from './ApprovedStudentsPanel.jsx';
-import StudentsCountBar from './StudentsCountBar.jsx';
-import QuizTitleEditor from './QuizTitleEditor.jsx';
-import QuizControlPanel from './QuizControlPanel.jsx';
-import QuestionForm from './QuestionForm.jsx';
-import QuestionList from './QuestionList.jsx';
+import { useSocketEvent } from '../socket/useSocketEvent.js';
+import TeamControlView from './TeamControlView.jsx';
 
 export default function AdminDashboard() {
     const { user, logout } = useAuth();
-    const { connected } = useSocket();
-    const [editing, setEditing] = useState(null);
+    const { socket } = useSocket();
+    const [teams, setTeams] = useState([]);
+    const [activeTeam, setActiveTeam] = useState(null);
+    const [newTeamName, setNewTeamName] = useState('');
+
+    useSocketEvent('admin:teams-list', (list) => setTeams(list));
+
+    useEffect(() => {
+        if (socket) socket.emit('admin:get-teams');
+    }, [socket]);
+
+    const createTeam = (e) => {
+        e.preventDefault();
+        if (!newTeamName.trim()) return;
+        socket.emit('admin:create-team', { name: newTeamName }, () => setNewTeamName(''));
+    };
+
+    const enterTeam = (team) => {
+        socket.emit('admin:join-team', { teamId: team._id }, (ack) => {
+            if (ack?.ok) setActiveTeam(team);
+        });
+    };
+
+    if (activeTeam) {
+        return <TeamControlView team={activeTeam} onBack={() => setActiveTeam(null)} />;
+    }
 
     return (
-        <div className="min-h-screen bg-slate-50">
-            <div className="max-w-5xl mx-auto p-4 sm:p-6 space-y-4 sm:space-y-6">
-                <header className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-800">Admin Dashboard</h1>
-                        <p className="text-sm text-slate-500">
-                            Signed in as <strong>{user?.username}</strong>
-                        </p>
-                    </div>
-                    <div className="flex items-center gap-3">
-                        <span className="text-xs flex items-center gap-1.5">
-                            <span className={`w-2 h-2 rounded-full ${connected ? 'bg-green-500' : 'bg-red-400'}`} />
-                            <span className="text-slate-500">{connected ? 'Connected' : 'Offline'}</span>
-                        </span>
-                        <button onClick={logout} className="text-sm text-red-600 hover:underline">
-                            Logout
-                        </button>
-                    </div>
+        <div className="min-h-screen bg-slate-50 p-6">
+            <div className="max-w-4xl mx-auto space-y-6">
+                <header className="flex justify-between items-center">
+                    <h1 className="text-2xl font-bold text-slate-800">Admin Dashboard</h1>
+                    <button onClick={logout} className="text-sm text-red-600 hover:underline">Logout</button>
                 </header>
 
-                <StudentsCountBar />
-
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-                    <StudentApprovalPanel />
-                    <ApprovedStudentsPanel />
+                <div className="bg-white p-6 rounded-2xl shadow-sm">
+                    <h2 className="text-lg font-bold mb-4">Create New Team</h2>
+                    <form onSubmit={createTeam} className="flex gap-2">
+                        <input
+                            value={newTeamName} onChange={(e) => setNewTeamName(e.target.value)}
+                            placeholder="Team Name" className="flex-1 border p-2 rounded"
+                        />
+                        <button className="bg-indigo-600 text-white px-4 py-2 rounded">Create</button>
+                    </form>
                 </div>
 
-                <QuizTitleEditor />
-                <QuizControlPanel />
-
-                <QuestionForm editing={editing} onCancelEdit={() => setEditing(null)} />
-                <QuestionList onEdit={(q) => setEditing(q)} />
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                    {teams.map(t => (
+                        <div key={t._id} className="bg-white p-4 rounded-xl shadow border hover:border-indigo-400 cursor-pointer" onClick={() => enterTeam(t)}>
+                            <h3 className="font-bold text-lg">{t.name}</h3>
+                            <p className="text-sm text-slate-500">Code: <span className="font-mono font-bold text-indigo-600">{t.joinCode}</span></p>
+                            <p className="text-xs mt-2 uppercase font-bold text-slate-400">{t.status}</p>
+                        </div>
+                    ))}
+                    {teams.length === 0 && <p className="text-slate-500 col-span-3">No teams yet. Create one above.</p>}
+                </div>
             </div>
         </div>
     );

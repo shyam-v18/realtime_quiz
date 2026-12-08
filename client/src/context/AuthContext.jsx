@@ -10,8 +10,8 @@ export function AuthProvider({ children }) {
     const [user, setUser] = useState(getStoredUser());
     const [token, setToken] = useState(getToken());
 
-    const login = async (username, password) => {
-        const data = await api.post('/api/auth/login', { username, password });
+    const login = async (username, password, joinCode) => {
+        const data = await api.post('/api/auth/login', { username, password, joinCode });
         saveSession(data.token, data.user);
         setToken(data.token);
         setUser(data.user);

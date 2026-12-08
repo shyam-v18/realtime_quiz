@@ -10,7 +10,8 @@ export default function QuestionList({ onEdit }) {
 
     const remove = (id) => {
         if (!window.confirm('Delete this question?')) return;
-        socket?.emit('admin:delete-question', { id }, (ack) => {
+        // ADD teamId here
+        socket?.emit('admin:delete-question', { id, teamId }, (ack) => {
             if (!ack?.ok) window.alert(ack?.message || 'Delete failed');
         });
     };

@@ -4,7 +4,7 @@ import { useSocket } from '../context/SocketContext.jsx';
 const makeEmptyOption = (i) => ({ id: `opt_${Date.now()}_${i}`, text: '', value: '' });
 const EMPTY = { text: '', options: [makeEmptyOption(1), makeEmptyOption(2)] };
 
-export default function QuestionForm({ editing, onCancelEdit }) {
+export default function QuestionForm({ teamId, editing, onCancelEdit }) {
     const { socket } = useSocket();
     const [form, setForm] = useState(EMPTY);
     const [error, setError] = useState('');
@@ -49,7 +49,8 @@ export default function QuestionForm({ editing, onCancelEdit }) {
 
         const isEdit = Boolean(editing?.id);
         const event = isEdit ? 'admin:update-question' : 'admin:create-question';
-        const payload = isEdit ? { id: editing.id, ...form } : { ...form };
+        // CRITICAL: Send teamId to the server
+        const payload = isEdit ? { id: editing.id, teamId, ...form } : { teamId, ...form };
 
         setSaving(true);
         socket?.emit(event, payload, (ack) => {
