@@ -24,39 +24,41 @@ export default function LiveSubmissions() {
     if (submissions.length === 0) return null;
 
     return (
-        <section className="bg-white rounded-2xl shadow-lg p-6 border-2 border-indigo-100">
-            <h2 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-red-500 animate-pulse"></span>
-                Live Student Answers
+        <section className="bg-slate-900 rounded-3xl shadow-2xl p-6 border-4 border-slate-700">
+            <h2 className="text-2xl font-game text-yellow-400 mb-6 flex items-center gap-3">
+                <span className="w-4 h-4 rounded-full bg-red-500 animate-ping"></span>
+                CONTESTANT ANSWERS
             </h2>
-            <ul className="space-y-3">
+
+            <ul className="space-y-4">
                 {submissions.map(sub => (
-                    <li key={sub._id} className={`p-4 rounded-xl border-2 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 ${sub.status === 'correct' ? 'bg-green-50 border-green-200' :
-                            sub.status === 'wrong' ? 'bg-red-50 border-red-200' : 'bg-slate-50 border-slate-200'
+                    <li key={sub._id} className={`p-6 rounded-2xl border-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 transition-all duration-300 ${sub.status === 'correct' ? 'bg-green-900 border-green-500 shadow-[0_0_30px_rgba(34,197,94,0.3)]' :
+                            sub.status === 'wrong' ? 'bg-red-900 border-red-500 shadow-[0_0_30px_rgba(239,68,68,0.3)]' : 'bg-slate-800 border-slate-600'
                         }`}>
                         <div>
-                            <p className="font-bold text-slate-800">{sub.studentName}</p>
-                            <p className="text-lg text-slate-600 font-medium mt-1">"{sub.submittedText}"</p>
+                            <p className="font-game text-lg text-slate-400 mb-1">{sub.studentName}</p>
+                            <p className="text-3xl font-game text-white uppercase">"{sub.submittedText}"</p>
                         </div>
 
                         {sub.status === 'pending' ? (
-                            <div className="flex gap-2 shrink-0">
+                            <div className="flex gap-4 shrink-0">
                                 <button
                                     onClick={() => evaluate(sub._id, 'correct')}
-                                    className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg font-bold text-xl shadow-md transition-all active:scale-95"
+                                    className="bg-green-500 hover:bg-green-400 text-white p-6 rounded-2xl font-bold text-4xl shadow-[0_8px_0_rgb(21,128,61)] hover:shadow-[0_4px_0_rgb(21,128,61)] hover:translate-y-1 transition-all"
                                 >
                                     ✅
                                 </button>
                                 <button
                                     onClick={() => evaluate(sub._id, 'wrong')}
-                                    className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-bold text-xl shadow-md transition-all active:scale-95"
+                                    className="bg-red-500 hover:bg-red-400 text-white p-6 rounded-2xl font-bold text-4xl shadow-[0_8px_0_rgb(153,27,27)] hover:shadow-[0_4px_0_rgb(153,27,27)] hover:translate-y-1 transition-all"
                                 >
                                     ❌
                                 </button>
                             </div>
                         ) : (
-                            <div className="font-bold text-lg uppercase tracking-wider px-4 py-2 rounded-lg bg-white/50">
-                                {sub.status === 'correct' ? `✅ ${sub.points}` : '❌ Wrong'}
+                            <div className={`font-game text-3xl px-8 py-4 rounded-xl ${sub.status === 'correct' ? 'bg-green-600 text-white' : 'bg-red-600 text-white'
+                                }`}>
+                                {sub.status === 'correct' ? `+${sub.points}` : 'STRIKE!'}
                             </div>
                         )}
                     </li>

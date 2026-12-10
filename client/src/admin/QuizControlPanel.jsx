@@ -8,18 +8,14 @@ export default function QuizControlPanel({ teamId }) {
         status: 'idle',
         currentIndex: -1,
         totalQuestions: 0,
-        revealed: false,
+        strikes: 0,
         question: null
     });
 
-    // Listen for updates from the server
     useSocketEvent('admin:session-state', (s) => setSession(s));
 
-    // When the panel loads, ask the server for the current state
     useEffect(() => {
-        if (socket && teamId) {
-            socket.emit('admin:get-session-state');
-        }
+        if (socket && teamId) socket.emit('admin:get-session-state');
     }, [socket, teamId]);
 
     const action = (event) => {
@@ -33,74 +29,83 @@ export default function QuizControlPanel({ teamId }) {
     const isLast = session.currentIndex >= session.totalQuestions - 1;
 
     return (
-        <section className="bg-white rounded-2xl shadow p-6 border-2 border-indigo-50">
-            <header className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-slate-800">Quiz Control</h2>
-                <span className={`px-2 py-1 rounded text-xs font-medium ${isActive ? 'bg-green-100 text-green-700' :
-                        session.status === 'ended' ? 'bg-slate-100 text-slate-600' : 'bg-yellow-100 text-yellow-700'
-                    }`}>
-                    {session.status.toUpperCase()}
-                </span>
+        <section className="bg-blue-950 rounded-3xl shadow-2xl p-8 border-8 border-blue-900 relative overflow-hidden">
+
+            {/* Background Grid Accent */}
+            <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none"></div>
+
+            <header className="relative flex items-center justify-between mb-8 z-10">
+                <h2 className="text-3xl font-game text-yellow-400 drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">HOST BOARD</h2>
+                <div className="flex items-center gap-4">
+                    <span className="text-2xl font-game text-white bg-red-600 px-6 py-2 rounded-xl shadow-lg border-2 border-red-800">
+                        STRIKES: {session.strikes}
+                    </span>
+                </div>
             </header>
 
             {isIdleOrEnded && (
-                <div className="space-y-3">
+                <div className="space-y-3 relative z-10 text-center py-12">
                     <button
                         onClick={() => action('admin:start-quiz')}
                         disabled={session.totalQuestions === 0}
-                        className="w-full bg-green-600 hover:bg-green-700 disabled:bg-slate-300 text-white font-bold rounded-lg py-3 shadow-md transition-all"
+                        className="w-full max-w-md mx-auto block bg-yellow-400 hover:bg-yellow-300 disabled:bg-slate-700 disabled:text-slate-500 text-blue-950 font-game text-3xl py-6 rounded-2xl shadow-[0_8px_0_rgb(161,98,7)] hover:shadow-[0_4px_0_rgb(161,98,7)] hover:translate-y-1 transition-all uppercase"
                     >
-                        {session.status === 'ended' ? 'Restart Quiz' : 'Start Quiz (Submit to Students)'}
+                        {session.status === 'ended' ? 'RESTART GAME' : 'START GAME'}
                     </button>
-                    {session.totalQuestions === 0 && (
-                        <p className="text-xs text-center text-rose-500">Add at least one question below to enable this.</p>
-                    )}
+                    {session.totalQuestions === 0 && <p className="text-red-400 font-bold mt-4">Add questions below first!</p>}
                 </div>
             )}
 
             {isActive && session.question && (
-                <div className="space-y-4">
-                    <p className="text-sm text-slate-500 font-medium">
-                        Question {session.currentIndex + 1} of {session.totalQuestions}
-                    </p>
-                    <p className="font-semibold text-slate-800 bg-slate-50 p-3 rounded-lg border">{session.question.text}</p>
+                <div className="space-y-8 relative z-10">
 
-                    <ul className="space-y-2">
-                        {session.question.options.map((opt, idx) => (
-                            <li key={opt.id} className="px-3 py-2 rounded-lg border border-slate-200 text-slate-700 flex justify-between bg-white shadow-sm">
-                                <span><span className="font-bold text-slate-400 mr-2">{idx + 1}.</span>{opt.text}</span>
-                                <span className="text-xs text-indigo-500 font-bold bg-indigo-50 px-2 py-1 rounded">{opt.value}</span>
-                            </li>
-                        ))}
-                    </ul>
+                    {/* Question Display */}
+                    <div className="bg-blue-900 border-4 border-blue-700 p-8 rounded-2xl text-center shadow-inner">
+                        <p className="text-sm font-bold text-blue-300 tracking-widest uppercase mb-2">
+                            Question {session.currentIndex + 1} of {session.totalQuestions}
+                        </p>
+                        <p className="font-game text-4xl text-white uppercase drop-shadow-md">
+                            {session.question.text}
+                        </p>
+                    </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2">
-                        <button
-                            onClick={() => action('admin:reveal-answer')}
-                            disabled={session.revealed}
-                            className="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white rounded-lg py-2 text-sm font-medium transition-all"
-                        >
-                            {session.revealed ? 'Values Revealed' : 'Reveal Answer'}
-                        </button>
+                    {/* The Feud Board */}
+                    <div>
+                        <h3 className="text-center font-game text-blue-400 tracking-widest text-xl mb-4">THE SURVEY SAYS</h3>
+                        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            {session.question.options.map((opt, idx) => (
+                                <li key={opt.id} className="flex bg-blue-800 rounded-xl overflow-hidden border-2 border-blue-600 shadow-lg">
+                                    <div className="bg-blue-900 text-white font-game text-2xl flex items-center justify-center w-14 border-r-2 border-blue-700">
+                                        {idx + 1}
+                                    </div>
+                                    <div className="flex-1 p-4 flex justify-between items-center bg-gradient-to-r from-blue-800 to-blue-700">
+                                        <span className="font-game text-2xl text-white uppercase">{opt.text}</span>
+                                        <span className="font-game text-2xl text-yellow-400 bg-blue-950 px-4 py-1 rounded-lg border border-blue-600">
+                                            {opt.value}
+                                        </span>
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+
+                    {/* Controls */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t-2 border-blue-800">
                         <button
                             onClick={() => action('admin:next-question')}
                             disabled={isLast}
-                            className="bg-slate-800 hover:bg-slate-900 disabled:bg-slate-300 text-white rounded-lg py-2 text-sm font-medium transition-all"
+                            className="bg-blue-600 hover:bg-blue-500 disabled:bg-slate-700 text-white font-game text-xl rounded-xl py-4 shadow-[0_6px_0_rgb(30,58,138)] hover:shadow-[0_3px_0_rgb(30,58,138)] hover:translate-y-1 transition-all"
                         >
-                            Next Question
+                            NEXT QUESTION
                         </button>
                         <button
                             onClick={() => action('admin:end-quiz')}
-                            className="bg-rose-600 hover:bg-rose-700 text-white rounded-lg py-2 text-sm font-medium transition-all"
+                            className="bg-red-600 hover:bg-red-500 text-white font-game text-xl rounded-xl py-4 shadow-[0_6px_0_rgb(153,27,27)] hover:shadow-[0_3px_0_rgb(153,27,27)] hover:translate-y-1 transition-all"
                         >
-                            End Quiz
+                            END GAME
                         </button>
                     </div>
                 </div>
-            )}
-
-            {isActive && !session.question && (
-                <p className="text-sm text-rose-500">Error: No question loaded.</p>
             )}
         </section>
     );
